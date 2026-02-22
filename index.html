@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Avaliação – Fundamentos de Processos Administrativos</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: #e5e7eb;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    user-select: none;
+}
+
+.container {
+    background: #020617;
+    padding: 30px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 900px;
+    box-shadow: 0 0 25px rgba(0,0,0,0.6);
+}
+
+h2 { color: #38bdf8; }
+
+.question { font-size: 18px; margin-bottom: 20px; }
+
+button {
+    margin-top: 20px;
+    padding: 12px 25px;
+    background: #38bdf8;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+}
+button:hover { background: #0ea5e9; }
+
+.footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    background: #020617;
+    padding: 6px;
+    border-top: 1px solid #1e293b;
+}
+
+.hamburger {
+    position: fixed;
+    font-size: 30px;
+    animation: fly 1.5s linear forwards;
+}
+
+@keyframes fly {
+    from { bottom: -40px; opacity: 1; transform: translateX(0); }
+    to { bottom: 110%; opacity: 0; transform: translateX(200px); }
+}
+
+input { width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 6px; border: none; }
+</style>
+</head>
+
+<body oncontextmenu="return false">
+
+<div class="container" id="inicio">
+    <h2>Identificação do Aluno</h2>
+    <input type="text" id="nome" placeholder="Nome do aluno">
+    <input type="text" id="matricula" placeholder="Matrícula">
+    <button onclick="iniciar()">Iniciar Avaliação</button>
+</div>
+
+<div class="container" id="avaliacao" style="display:none;">
+    <h2>Questão <span id="num">1</span></h2>
+    <div class="question" id="question"></div>
+    <p><strong>Tempo restante:</strong> <span id="timer">120</span> segundos</p>
+    <p><strong>ID do Aluno:</strong> <span id="alunoID"></span></p>
+    <button onclick="proxima()">Próximo</button>
+</div>
+
+<div class="container" id="final" style="display:none;"></div>
+
+<div class="footer">
+    DIREITOS RESERVADOS A JÉFFERSON AZEVEDO® — UMA MARCA AZSOS™ ENGENHARIA
+</div>
+
+<script>
+// 🔒 Bloqueios básicos
+document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.keyCode === 123) e.preventDefault();
+});
+
+// 🖥️ Questões
+let questoes = [
+"Explique o conceito de sistema e descreva como entradas, processos e saídas se relacionam para atingir um objetivo comum.",
+"Analise a importância da interação entre os elementos de um sistema para garantir seu funcionamento eficiente.",
+"Diferencie sistema e sistema de informação, destacando suas finalidades dentro de uma organização.",
+"Explique como um sistema de informação apoia a tomada de decisões estratégicas.",
+"Descreva os principais componentes de um sistema de informação e suas funções.",
+"Analise a evolução dos sistemas de informação ao longo do tempo e seus impactos nas organizações.",
+"Explique o papel do analista de sistemas dentro de uma empresa.",
+"Descreva as principais responsabilidades do analista de sistemas no ciclo de desenvolvimento de software.",
+"Analise a importância do analista de sistemas como elo entre usuários e equipe técnica.",
+"Explique as competências técnicas e comportamentais esperadas de um analista de sistemas.",
+"Descreva como o levantamento de requisitos influencia o sucesso de um projeto de sistema.",
+"Explique a importância do planejamento e da modelagem antes da implementação de um sistema.",
+"Analise o papel das ferramentas e tecnologias no desenvolvimento de sistemas de informação.",
+"Descreva a função das ferramentas de modelagem no contexto da análise de sistemas.",
+"Explique o que é BPMN e qual sua finalidade na modelagem de processos.",
+"Analise a importância da padronização proporcionada pela BPMN na comunicação entre equipes.",
+"Descreva os elementos básicos da BPMN e suas respectivas funções.",
+"Explique o papel dos eventos em um diagrama BPMN.",
+"Descreva a função das atividades dentro de um fluxo modelado em BPMN.",
+"Analise a importância dos gateways (decisões) na representação de alternativas em processos.",
+"Explique como conectores e fluxos contribuem para a clareza de um diagrama BPMN.",
+"Descreva o conceito de swimlanes e sua utilidade na organização de responsabilidades.",
+"Analise o processo de cadastro de cliente utilizando conceitos de modelagem BPMN.",
+"Explique como representar corretamente um evento de início e um evento de fim em BPMN.",
+"Descreva como modelar um processo de suporte técnico utilizando eventos, atividades e gateways.",
+"Analise a importância da organização lógica do fluxo em um diagrama de processos.",
+"Explique como a modelagem de processos contribui para a melhoria contínua organizacional.",
+"Descreva o conceito de documentação de TI e sua relevância para a gestão tecnológica.",
+"Analise os riscos de uma organização que não possui documentação formal de TI.",
+"Explique como a documentação de TI contribui para a padronização de procedimentos.",
+"Descreva os principais tipos de documentos que podem compor a documentação de TI.",
+"Analise a importância da documentação para a continuidade dos serviços de TI.",
+"Explique como a documentação auxilia na integração de novos profissionais na equipe.",
+"Descreva a relação entre sistemas de informação e controle organizacional.",
+"Analise a importância da coleta, processamento e armazenamento de dados em um sistema de informação.",
+"Explique como a tecnologia influencia a eficiência dos sistemas organizacionais.",
+"Descreva o papel dos recursos computacionais dentro de um sistema de informação.",
+"Analise a importância da segurança e confiabilidade nos sistemas desenvolvidos.",
+"Explique como o analista de sistemas garante que o sistema atenda às necessidades do negócio.",
+"Descreva a importância da comunicação clara entre usuários e desenvolvedores.",
+"Analise a aplicação da BPMN em processos da área de Tecnologia da Informação.",
+"Explique como um gateway de decisão pode impactar o fluxo de um processo.",
+"Descreva como modelar um processo que envolve decisão do tipo sim/não.",
+"Analise a importância da modelagem visual para compreensão de processos complexos.",
+"Explique como sistemas de informação contribuem para a coordenação das atividades organizacionais.",
+"Descreva a importância do armazenamento estruturado de informações em sistemas corporativos.",
+"Analise o impacto da ausência de análise adequada antes do desenvolvimento de um sistema.",
+"Explique como a organização de processos melhora a eficiência operacional.",
+"Descreva a relação entre análise de sistemas e melhoria de desempenho organizacional.",
+"Analise como a documentação de TI evita dependência de conhecimento informal dentro da organização."
+];
+
+// 🔧 Variáveis
+let index = 0;
+let sorteadas = [];
+let timer;
+let tempo = 120;
+let logs = [];
+let alunoID = "";
+
+// 🔁 Embaralhar
+function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+
+// ▶️ Início
+function iniciar() {
+    if (!nome.value || !matricula.value) {
+        alert("Preencha nome e matrícula.");
+        return;
+    }
+    // gera número único do aluno
+    alunoID = "ALUNO-" + Math.floor(Math.random()*900000 + 100000);
+    document.getElementById("alunoID").innerText = alunoID;
+
+    logs.push("Início: " + new Date().toLocaleString());
+    sorteadas = shuffle([...questoes]);
+    inicio.style.display = "none";
+    avaliacao.style.display = "block";
+    carregar();
+}
+
+// 📄 Questão
+function carregar() {
+    question.innerText = sorteadas[index];
+    num.innerText = index + 1;
+    document.getElementById("alunoID").innerText = alunoID;
+    tempo = 120;
+    clearInterval(timer);
+    timer = setInterval(() => {
+        tempo--;
+        document.getElementById("timer").innerText = tempo;
+        if (tempo <= 0) proxima();
+    }, 1000);
+}
+
+// 🖥️ Hambúrgueres
+function hamburgers() {
+    for (let i = 0; i < 6; i++) {
+        let h = document.createElement("div");
+        h.className = "hamburger";
+        h.innerText = "🖥️";
+        h.style.left = Math.random() * 90 + "%";
+        document.body.appendChild(h);
+        setTimeout(() => h.remove(), 1500);
+    }
+}
+
+// ➡️ Próxima
+function proxima() {
+    hamburgers();
+    clearInterval(timer);
+    index++;
+    if (index < sorteadas.length) carregar();
+    else finalizar();
+}
+
+// 🚨 Troca de aba
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        logs.push("Saída da aba: " + new Date().toLocaleString());
+        index = 0;
+        sorteadas = shuffle([...questoes]);
+        carregar();
+    }
+});
+
+// 🏁 Final
+function finalizar() {
+    clearInterval(timer);
+    avaliacao.style.display = "none";
+    final.style.display = "block";
+
+    final.innerHTML = `
+        <h2>Avaliação Encerrada</h2>
+        <p><strong>Aluno:</strong> ${nome.value}</p>
+        <p><strong>Matrícula:</strong> ${matricula.value}</p>
+        <p><strong>ID do Aluno:</strong> ${alunoID}</p>
+        <p><strong>Registros de acesso:</strong><br>${logs.join("<br>")}</p>
+        <p><strong>JEFINHO RECEBE O RELATÓRIO DE TODAS AS SUAS SAÍDAS DURANTE A ATIVIDADE</strong></p>
+    `;
+}
+</script>
+
+</body>
+</html>
+
+
